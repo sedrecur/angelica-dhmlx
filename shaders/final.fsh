@@ -21,6 +21,9 @@
 
 uniform sampler2D colortex0;
 uniform sampler2D depthtex0;       // 1.0 where nothing was drawn = sky
+#ifdef DISTANT_HORIZONS
+uniform sampler2D dhDepthTex0;      // DH LOD depth; 1.0 where no LOD
+#endif
 uniform mat4 gbufferProjectionInverse;
 uniform vec3 sunPosition;          // view space
 uniform vec3 upPosition;           // view space
@@ -56,6 +59,9 @@ void main() {
     // Adds atmosphere on top of vanilla's sky instead of replacing it, so
     // stars/sun/moon and resource-pack sky textures stay intact.
     bool isSky = texture2D(depthtex0, texcoord).r >= 1.0;
+#ifdef DISTANT_HORIZONS
+    isSky = isSky && texture2D(dhDepthTex0, texcoord).r >= 1.0;
+#endif
 
     // Twilight: sun just above to just below the horizon. Vanilla sky light
     // drops fast here and the night grade starts, so terrain crushes to black

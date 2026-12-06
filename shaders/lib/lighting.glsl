@@ -40,7 +40,21 @@ vec3 coloredLight(vec2 lm) {
     return max(skyL, blockL);
 }
 
+#ifdef DISTANT_HORIZONS
+uniform int dhRenderDistance;  // blocks
+#define DH_FOG_START 0.35      // [0.2 0.35 0.5 0.65]  fraction of DH distance where haze begins
+#endif
+
 vec3 applyFog(vec3 c, vec3 viewPos, vec3 fogCol) {
+#ifdef DISTANT_HORIZONS
+    // With DH, real chunks and LODs share one fog over DH's whole range, so
+    // there's no fogged ring where vanilla's render distance ends.
+    if (isEyeInWater == 0) {
+        float d = length(viewPos);
+        float dhEnd = float(dhRenderDistance);
+        return mix(c, fogCol, smoothstep(dhEnd * DH_FOG_START, dhEnd * 0.98, d));
+    }
+#endif
     float scale = (isEyeInWater == 1) ? UNDERWATER_VIS : 1.0;
     float start = gl_Fog.start * scale, end = gl_Fog.end * scale;
     float fog = clamp((length(viewPos) - start) / max(end - start, 1e-3), 0.0, 1.0);
