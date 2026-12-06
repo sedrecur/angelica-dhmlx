@@ -17,7 +17,6 @@ uniform vec3 sunPosition;
 uniform vec3 moonPosition;
 uniform mat4 gbufferModelView;
 uniform float frameTimeCounter;
-uniform float rainStrength;
 
 varying vec2 texcoord;
 varying vec2 lmcoord;

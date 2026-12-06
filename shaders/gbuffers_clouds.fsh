@@ -30,7 +30,6 @@ uniform vec3 fogColor;
 uniform vec3 skyColor;
 uniform vec3 sunPosition;
 uniform vec3 upPosition;
-uniform float rainStrength;
 
 varying vec2 texcoord;
 varying vec4 tint;

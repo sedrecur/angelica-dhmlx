@@ -15,6 +15,7 @@
 uniform sampler2D lightmap;
 uniform float sunAngle;
 uniform int isEyeInWater;  // 0 air, 1 water, 2 lava
+uniform float rainStrength;
 uniform float far;         // render distance in blocks
 uniform mat4 gbufferModelViewInverse;
 
@@ -42,16 +43,47 @@ vec3 coloredLight(vec2 lm) {
 
 #ifdef DISTANT_HORIZONS
 uniform int dhRenderDistance;  // blocks
-#define DH_FOG_START 0.35      // [0.2 0.35 0.5 0.65]  fraction of DH distance where haze begins
+uniform vec3 cameraPosition;
+#define DH_FOG_START 0.65      // [0.5 0.65 0.8]  fraction of DH distance where the final fade to fog begins
+#define DH_NEAR_CULL 0.9      // [0.75 0.8 0.85 0.9 0.95]  LODs hidden inside this fraction of vanilla render distance
+#define AERIAL 0.6             // [0.0 0.3 0.6 0.9 1.2]  distance haze: desaturate, lift, blue-shift
+#define MIST 0.5               // [0.0 0.25 0.5 0.75 1.0]  low-lying valley mist
+#define MIST_HEIGHT 72.0       // [56.0 64.0 72.0 80.0 96.0]  world Y the mist settles below
 #endif
 
 vec3 applyFog(vec3 c, vec3 viewPos, vec3 fogCol) {
 #ifdef DISTANT_HORIZONS
-    // With DH, real chunks and LODs share one fog over DH's whole range, so
-    // there's no fogged ring where vanilla's render distance ends.
+    // With DH, real chunks and LODs share one atmosphere over DH's whole range
+    // (no fogged ring where vanilla's render distance ends). Old-school depth
+    // cueing, done gently:
+    //  1. aerial perspective: with distance, colors lose saturation and
+    //     contrast and drift toward a slightly blue haze
+    //  2. valley mist: haze that pools below MIST_HEIGHT and thins with altitude,
+    //     so ridges stand out of misty lowlands
+    //  3. a final fade to the fog color at the edge of DH range
     if (isEyeInWater == 0) {
         float d = length(viewPos);
         float dhEnd = float(dhRenderDistance);
+        vec3 haze = fogCol * vec3(0.93, 0.98, 1.07);
+
+        // 1. Aerial perspective (exponential with distance).
+        float aerial = (1.0 - exp(-pow(d / (dhEnd * 0.45), 1.3))) * AERIAL;
+        aerial = clamp(aerial * (1.0 + 0.6 * rainStrength), 0.0, 0.85);
+        float l = luma(c);
+        c = mix(c, vec3(l), aerial * 0.6);                 // desaturate
+        c = mix(c, haze, aerial * 0.55);                   // lift + tint toward haze
+
+        // 2. Valley mist: density by fragment height, grows with distance.
+        float y = (gbufferModelViewInverse * vec4(viewPos, 1.0)).y + cameraPosition.y;
+        // Starts well out (no mist in your immediate surroundings), capped so a
+        // basin just under MIST_HEIGHT reads as haze, not a pale surface.
+        float low = exp(-max(y - MIST_HEIGHT, 0.0) / 14.0);
+        float mist = low * smoothstep(64.0, 480.0, d) * MIST;
+        mist *= 1.0 + 0.5 * rainStrength + 0.4 * (1.0 - smoothstep(0.0, 0.3, abs(sin(sunAngle * 6.2831853))));
+        vec3 mistCol = mix(haze, vec3(luma(haze)), 0.2) * 0.95;   // haze-colored, not white
+        c = mix(c, mistCol, clamp(mist, 0.0, 0.5));
+
+        // 3. Final fade at the edge of the LOD range.
         return mix(c, fogCol, smoothstep(dhEnd * DH_FOG_START, dhEnd * 0.98, d));
     }
 #endif

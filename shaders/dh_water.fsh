@@ -8,7 +8,9 @@
 uniform vec3 fogColor;
 uniform vec3 skyColor;
 uniform mat4 gbufferModelView;
-uniform float rainStrength;
+uniform sampler2D depthtex0;   // vanilla depth (incl. hand)
+uniform float viewWidth;
+uniform float viewHeight;
 
 varying vec4 tint;
 varying vec2 lmcoord;
@@ -19,6 +21,15 @@ varying vec3 normalView;
 #include "/lib/lighting.glsl"
 
 void main() {
+    // Real chunks own the near field. Without this, DH draws LOD copies of
+    // nearby blocks over the real ones (a sliding green box around a cactus,
+    // LOD water drawn through the hand). Packs must do this cull themselves.
+    if (length((gbufferModelViewInverse * vec4(viewPos, 0.0)).xz) < far * DH_NEAR_CULL) discard;
+    // DH draws its translucent pass after vanilla geometry and the hand, depth-
+    // tested only against DH terrain. Skip pixels vanilla already covered
+    // (otherwise distant LOD water paints over the hand and near terrain).
+    if (texture2D(depthtex0, gl_FragCoord.xy / vec2(viewWidth, viewHeight)).r < 1.0) discard;
+
     vec3 base = tint.rgb * 0.55 * coloredLight(lmcoord);
 
     vec3 V = normalize(-viewPos);
