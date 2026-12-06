@@ -17,6 +17,7 @@
 #define SUN_GLOW 0.6       // [0.0 0.3 0.6 0.9 1.2]
 #define SUNSET_SKY 0.8     // [0.0 0.4 0.8 1.2]
 #define SKY_DEPTH 0.5      // [0.0 0.25 0.5 0.75 1.0]
+#define TWILIGHT_LIFT 0.6  // [0.0 0.3 0.6 0.9]
 
 uniform sampler2D colortex0;
 uniform sampler2D depthtex0;       // 1.0 where nothing was drawn = sky
@@ -54,7 +55,20 @@ void main() {
     // --- sky (pixels with nothing in front: vanilla sky, stars, sun, moon) --
     // Adds atmosphere on top of vanilla's sky instead of replacing it, so
     // stars/sun/moon and resource-pack sky textures stay intact.
-    if (texture2D(depthtex0, texcoord).r >= 1.0 && isEyeInWater == 0) {
+    bool isSky = texture2D(depthtex0, texcoord).r >= 1.0;
+
+    // Twilight: sun just above to just below the horizon. Vanilla sky light
+    // drops fast here and the night grade starts, so terrain crushes to black
+    // while the sky is still bright. Lift terrain shadows (not the sky) and
+    // ease contrast for that window.
+    float twilight = (1.0 - smoothstep(0.0, 0.25, abs(sunH + 0.06))) * sky * TWILIGHT_LIFT;
+    if (!isSky) {
+        float lt = luma(c);
+        vec3 lifted = pow(max(c, 0.0), vec3(0.72)) * vec3(1.04, 0.97, 1.06); // warm-violet dusk
+        c = mix(c, lifted, twilight * (1.0 - smoothstep(0.2, 0.6, lt)));
+    }
+
+    if (isSky && isEyeInWater == 0) {
         vec4 v = gbufferProjectionInverse * vec4(texcoord * 2.0 - 1.0, 1.0, 1.0);
         vec3 dir = normalize(v.xyz / v.w);
         vec3 up  = normalize(upPosition);
@@ -82,7 +96,7 @@ void main() {
 
     // --- tone: gentle S-curve (relaxed underwater, where it crushes everything)
     vec3 s = c * c * (3.0 - 2.0 * c);
-    c = mix(c, s, (CONTRAST + cave * 0.15) * (1.0 - underwater));
+    c = mix(c, s, (CONTRAST + cave * 0.15) * (1.0 - underwater) * (1.0 - 0.6 * twilight));
     // Underwater: lift shadows instead.
     c = mix(c, pow(c, vec3(0.8)), underwater);
 
