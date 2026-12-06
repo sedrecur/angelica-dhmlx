@@ -18,6 +18,7 @@ uniform int isEyeInWater;  // 0 air, 1 water, 2 lava
 uniform float rainStrength;
 uniform float far;         // render distance in blocks
 uniform mat4 gbufferModelViewInverse;
+uniform vec3 cameraPosition;
 
 #define BORDER_FOG 0.85    // [0.0 0.7 0.75 0.8 0.85 0.9]  where (fraction of render distance) the round edge fade starts; 0 = off
 
@@ -43,9 +44,21 @@ vec3 coloredLight(vec2 lm) {
 
 #ifdef DISTANT_HORIZONS
 uniform int dhRenderDistance;  // blocks
-uniform vec3 cameraPosition;
 #define DH_FOG_START 0.65      // [0.5 0.65 0.8]  fraction of DH distance where the final fade to fog begins
 #define DH_NEAR_CULL 0.9      // [0.75 0.8 0.85 0.9 0.95]  LODs hidden inside this fraction of vanilla render distance
+#define LOD_SPACE_FADE 300.0  // [260.0 300.0 350.0 400.0 450.0]  camera Y where LODs start dissolving (Galacticraft draws its planet below during ascent: Earth from ~Y300, Moon later). Above 1.7.10 build height, so only flight is affected
+
+// Shared LOD culls (DH programs only):
+//  - near field: real chunks own everything inside DH_NEAR_CULL x render distance.
+//    3D distance, not horizontal: high up, real chunks below fall past the far
+//    plane and stop drawing, so LODs must take over (else a black hole under you).
+//  - altitude: dither-dissolve LODs over LOD_SPACE_FADE .. +150 camera Y.
+bool dhCulled(vec3 viewPos) {
+    if (length(viewPos) < far * DH_NEAR_CULL) return true;
+    float fade = smoothstep(LOD_SPACE_FADE, LOD_SPACE_FADE + 150.0, cameraPosition.y);
+    float n = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453);
+    return n < fade;
+}
 #define AERIAL 0.6             // [0.0 0.3 0.6 0.9 1.2]  distance haze: desaturate, lift, blue-shift
 #define MIST 0.5               // [0.0 0.25 0.5 0.75 1.0]  low-lying valley mist
 #define MIST_HEIGHT 72.0       // [56.0 64.0 72.0 80.0 96.0]  world Y the mist settles below

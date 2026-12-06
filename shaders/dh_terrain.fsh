@@ -36,7 +36,7 @@ void main() {
     // Real chunks own the near field. Without this, DH draws LOD copies of
     // nearby blocks over the real ones (a sliding green box around a cactus,
     // LOD water drawn through the hand). Packs must do this cull themselves.
-    if (length((gbufferModelViewInverse * vec4(viewPos, 0.0)).xz) < far * DH_NEAR_CULL) discard;
+    if (dhCulled(viewPos)) discard;
 
     float d = length(viewPos);
     vec3 worldPos = (gbufferModelViewInverse * vec4(viewPos, 1.0)).xyz + cameraPosition;

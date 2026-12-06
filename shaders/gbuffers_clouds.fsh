@@ -16,6 +16,7 @@
 #define CLOUD_HORIZON 0.6    // [0.0 0.3 0.6 0.9]  how early clouds dissolve toward the horizon
 #define CLOUD_HAZE 0.5       // [0.0 0.25 0.5 0.75]
 #define CLOUD_RANGE 768.0  // [384.0 512.0 768.0 1024.0 1536.0]  blocks; match ~32 x "Minimum Cloud Distance"
+#define CLOUD_SPACE_RADIUS 220.0 // [160.0 220.0 300.0 400.0]  cloud radius once you climb past Y 300 (Galacticraft planet below is ~150-190 wide)
 #define CLOUD_DUSK 0.7       // [0.0 0.35 0.7 1.0]  golden-hour blend toward sky color
 #define CLOUD_RIM 0.6        // [0.0 0.3 0.6 1.0]  backlit edge glow at sunset
 #define CLOUD_DETAIL 0.15    // [0.0 0.08 0.15 0.25]  internal brightness variation
@@ -139,15 +140,19 @@ void main() {
     // Rain: heavier, grayer.
     c = mix(c, vec3(luma(c)) * 0.8, rainStrength * 0.6);
 
+    // From high up (rocket ascent) shrink the cloud layer to a disc a bit wider
+    // than Galacticraft's planet, instead of covering the whole view.
+    float range = mix(CLOUD_RANGE, CLOUD_SPACE_RADIUS, smoothstep(300.0, 420.0, cameraPosition.y));
+
     // Haze toward the horizon color with distance and low elevation.
-    float dist = length(viewPos.xz);
-    float haze = max(clamp(dist / CLOUD_RANGE, 0.0, 1.0), 1.0 - smoothstep(0.0, 0.35, elev));
+    float dist = length((gbufferModelViewInverse * vec4(viewPos, 0.0)).xz);  // world-horizontal distance
+    float haze = max(clamp(dist / range, 0.0, 1.0), 1.0 - smoothstep(0.0, 0.35, elev));
     c = mix(c, mix(fogColor, skyColor, 0.3), haze * CLOUD_HAZE);
 
     float alpha = coverage * CLOUD_OPACITY * mix(1.0, 1.15, rainStrength);
     alpha *= 1.0 - 0.35 * goldenK;   // let the glowing sky through at dusk
     alpha *= mix(1.0, smoothstep(0.02, 0.30, elev), CLOUD_HORIZON);
-    alpha *= 1.0 - smoothstep(CLOUD_RANGE * 0.65, CLOUD_RANGE, dist);
+    alpha *= 1.0 - smoothstep(range * 0.65, range, dist);
 
 /* DRAWBUFFERS:0 */
     gl_FragData[0] = vec4(c, clamp(alpha, 0.0, 1.0));

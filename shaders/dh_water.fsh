@@ -24,7 +24,7 @@ void main() {
     // Real chunks own the near field. Without this, DH draws LOD copies of
     // nearby blocks over the real ones (a sliding green box around a cactus,
     // LOD water drawn through the hand). Packs must do this cull themselves.
-    if (length((gbufferModelViewInverse * vec4(viewPos, 0.0)).xz) < far * DH_NEAR_CULL) discard;
+    if (dhCulled(viewPos)) discard;
     // DH draws its translucent pass after vanilla geometry and the hand, depth-
     // tested only against DH terrain. Skip pixels vanilla already covered
     // (otherwise distant LOD water paints over the hand and near terrain).
