@@ -40,6 +40,10 @@ Lighting, Water, Sky, Distant pages).
 - Optional: the **Distant Horizons** 1.7.10 backport. Without the pack's
   `dh_*` programs Angelica hides DH terrain entirely; this pack provides them.
 
+**Recommended setup:** see [client/README.md](client/README.md) for the client
+settings the pack was tuned with (including the two hidden switches that turn on
+GTNH's Realistic Sky skybox), or run `client/apply-recommended.sh` to set them.
+
 Optional extras it was tuned with (none are required):
 
 - *Clouds: Fast* and a long *Minimum Cloud Distance* (match `CLOUD_RANGE`, in
