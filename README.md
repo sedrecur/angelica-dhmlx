@@ -36,6 +36,12 @@ Lighting, Water, Sky, Distant pages).
 
 ## Requirements
 
+> **Tested on:** only an M1 MacBook Pro (macOS, Apple Silicon) with **Prism
+> Launcher**, GTNH 2.9.2, Angelica 2.2.x on both its SDL GPU (Metal) and OpenGL
+> backends. It uses plain GLSL 1.20 and nothing Mac-specific, so it should run
+> elsewhere, but Windows/Linux, other GPUs and other launchers are untested.
+> Reports welcome.
+
 - Minecraft 1.7.10 with **Angelica** (tested with Angelica 2.2.x in GTNH 2.9.2).
 - Optional: the **Distant Horizons** 1.7.10 backport. Without the pack's
   `dh_*` programs Angelica hides DH terrain entirely; this pack provides them.

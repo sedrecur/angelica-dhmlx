@@ -1,5 +1,8 @@
 # Recommended client setup (GTNH 2.9)
 
+> Tested only on macOS (Apple Silicon) with Prism Launcher. The script uses bash
+> and perl (present on macOS and Linux); on Windows, set the settings by hand.
+
 The settings angelica-dhmlx was tuned with. None are required, but several are
 hard to find, so here they are in one place, with what each does and where it
 lives. `apply-recommended.sh` sets all of them for you.
