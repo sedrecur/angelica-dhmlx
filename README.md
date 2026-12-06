@@ -9,6 +9,35 @@ one `final` pass.
 > Angelica 2.2.x, on both the SDL GPU (Metal) and OpenGL backends. Nothing in it
 > is Mac-specific, but other platforms, GPUs and launchers are untested.
 
+## Screenshots
+
+HUD cropped out; captured on Angelica's SDL GPU (Metal) backend at 120 FPS.
+The `dh-` shots use Distant Horizons (medium LOD quality).
+
+![River valley with mist, Distant Horizons](docs/screenshots/dh-river-valley-mist.jpg)
+*River valley: valley mist and aerial perspective over DH terrain.*
+
+![Sunset with skybox clouds](docs/screenshots/sunset-clouds-skybox.jpg)
+*Sunset: sun glow and sunset band with GTNH's Realistic Sky skybox and blended vanilla clouds.*
+
+![Sunset silhouettes over Distant Horizons terrain](docs/screenshots/dh-sunset-silhouettes.jpg)
+*Sunset over DH terrain: directional sun shading and haze on distant ridges.*
+
+![Desert and canyon vista](docs/screenshots/dh-desert-canyon-vista.jpg)
+*Real chunks blending into DH terrain, with mist in the jungle valley.*
+
+![River water](docs/screenshots/river-water.jpg)
+*Water: fresnel, sky reflection, ripples.*
+
+![Dusk sky](docs/screenshots/dusk-pink-sky.jpg)
+*Dusk: counter-glow opposite the sunset, sky-colored clouds.*
+
+![Moonrise over night mist](docs/screenshots/moonrise-night-mist.jpg)
+*Moonrise: moonlit valley mist.*
+
+![Earth from a Galacticraft rocket](docs/screenshots/orbit-earth-clouds.jpg)
+*Galacticraft ascent: LODs dissolve into the planet view, with clouds as an atmosphere ring.*
+
 ## Gbuffer programs
 
 - **`terrain_solid` / `terrain_cutout`:** texture × vertex color (vanilla face
