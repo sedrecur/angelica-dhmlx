@@ -1,1 +1,1 @@
-All code in this repository was created with the assistance of Claude Opus 5.5.
+This project was created in an evening with the assistance of Claude Opus 5.5.
