@@ -15,6 +15,10 @@
 uniform sampler2D lightmap;
 uniform float sunAngle;
 uniform int isEyeInWater;  // 0 air, 1 water, 2 lava
+uniform float far;         // render distance in blocks
+uniform mat4 gbufferModelViewInverse;
+
+#define BORDER_FOG 0.85    // [0.0 0.7 0.75 0.8 0.85 0.9]  where (fraction of render distance) the round edge fade starts; 0 = off
 
 const float LM_EDGE = 1.0 / 32.0;  // center of the first lightmap texel (level 0)
 
@@ -40,5 +44,13 @@ vec3 applyFog(vec3 c, vec3 viewPos, vec3 fogCol) {
     float scale = (isEyeInWater == 1) ? UNDERWATER_VIS : 1.0;
     float start = gl_Fog.start * scale, end = gl_Fog.end * scale;
     float fog = clamp((length(viewPos) - start) / max(end - start, 1e-3), 0.0, 1.0);
+    // Border fog: horizontal (cylindrical) distance, fully fogged just inside the
+    // last chunk ring, so the square chunk grid's corners don't show as a jagged
+    // edge. Narrow band near the limit keeps nearer silhouettes crisp.
+    if (BORDER_FOG > 0.0 && isEyeInWater == 0) {
+        vec3 worldOffset = mat3(gbufferModelViewInverse) * viewPos;
+        float flatDist = length(worldOffset.xz);
+        fog = max(fog, smoothstep(far * BORDER_FOG, far * 0.97, flatDist));
+    }
     return mix(c, fogCol, fog);
 }
